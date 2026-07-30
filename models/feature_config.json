@@ -1,0 +1,167 @@
+{
+  "features": [
+    "day_of_week",
+    "pickup_area",
+    "dropoff_area",
+    "weather",
+    "hour",
+    "is_weekend",
+    "is_festival",
+    "month",
+    "peak_hour",
+    "distance_km",
+    "traffic_level",
+    "estimated_demand",
+    "estimated_supply",
+    "demand_supply_ratio"
+  ],
+  "categorical_features": [
+    "day_of_week",
+    "pickup_area",
+    "dropoff_area",
+    "weather"
+  ],
+  "numeric_features": [
+    "hour",
+    "is_weekend",
+    "is_festival",
+    "month",
+    "peak_hour",
+    "distance_km",
+    "traffic_level",
+    "estimated_demand",
+    "estimated_supply",
+    "demand_supply_ratio"
+  ],
+  "derived_features": [
+    "month",
+    "peak_hour"
+  ],
+  "input_features": [
+    "trip_datetime",
+    "pickup_area",
+    "dropoff_area",
+    "distance_km",
+    "weather",
+    "traffic_level",
+    "estimated_demand",
+    "estimated_supply",
+    "is_festival"
+  ],
+  "allowed_values": {
+    "day_of_week": [
+      "Friday",
+      "Monday",
+      "Saturday",
+      "Sunday",
+      "Thursday",
+      "Tuesday",
+      "Wednesday"
+    ],
+    "pickup_area": [
+      "Airport (TIA)",
+      "Balaju",
+      "Baneshwor",
+      "Bouddha Ring Road",
+      "Boudha",
+      "Chabahil",
+      "Gongabu",
+      "Jorpati",
+      "Kalanki",
+      "Kalimati",
+      "Kirtipur",
+      "Koteshwor",
+      "Maharajgunj",
+      "New Road",
+      "Patan (Lalitpur)",
+      "Satdobato",
+      "Sinamangal",
+      "Sundhara",
+      "Swayambhu",
+      "Thamel"
+    ],
+    "dropoff_area": [
+      "Airport (TIA)",
+      "Balaju",
+      "Baneshwor",
+      "Bouddha Ring Road",
+      "Boudha",
+      "Chabahil",
+      "Gongabu",
+      "Jorpati",
+      "Kalanki",
+      "Kalimati",
+      "Kirtipur",
+      "Koteshwor",
+      "Maharajgunj",
+      "New Road",
+      "Patan (Lalitpur)",
+      "Satdobato",
+      "Sinamangal",
+      "Sundhara",
+      "Swayambhu",
+      "Thamel"
+    ],
+    "weather": [
+      "Clear",
+      "Cloudy",
+      "Foggy",
+      "Heavy Rain",
+      "Light Rain"
+    ],
+    "hour": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22,
+      23
+    ],
+    "traffic_level": [
+      0,
+      1,
+      2,
+      3
+    ]
+  },
+  "status_thresholds": [
+    {
+      "max_multiplier": 1.2,
+      "label": "normal",
+      "description": "Little to no surge pressure"
+    },
+    {
+      "max_multiplier": 1.75,
+      "label": "moderate",
+      "description": "Moderate surge expected"
+    },
+    {
+      "max_multiplier": 2.5,
+      "label": "high",
+      "description": "High surge pressure"
+    },
+    {
+      "max_multiplier": null,
+      "label": "severe",
+      "description": "Severe surge pressure"
+    }
+  ]
+}
