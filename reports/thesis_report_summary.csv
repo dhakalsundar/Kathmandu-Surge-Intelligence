@@ -1,0 +1,9 @@
+section,key,value
+dataset,dataset_name,kathmandu_ride_surge_dataset.csv
+dataset,record_count,27483
+dataset,feature_count,19
+dataset,target_variable,surge_multiplier
+model,best_model,HistGradientBoosting Regressor
+model,test_mae,0.03990061467620828
+model,test_rmse,0.05067046073678646
+model,test_r2,0.9969074413587286
