@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kathmandu Surge Intelligence</title>
+  <meta name="theme-color" content="#09111f">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/app.css">
+</head>
+<body>
+  <div class="shell">
+    <aside class="sidebar">
+      <div class="brand-block">
+        <div class="brand-mark">K</div>
+        <div>
+          <div class="brand-name">Kathmandu Surge Intelligence</div>
+          <div class="brand-subtitle">Dynamic ride pricing ops dashboard</div>
+        </div>
+      </div>
+
+      <div class="sidebar-card status-card">
+        <div class="status-label">Model status</div>
+        <div class="status-value" id="sidebar-model-status">Loading...</div>
+        <div class="status-meta" id="sidebar-model-meta">Preparing the ML pipeline</div>
+      </div>
+
+      <nav class="side-nav" aria-label="Primary">
+        <button class="nav-item active" data-page="dashboard">Dashboard</button>
+        <button class="nav-item" data-page="prediction">Prediction</button>
+        <button class="nav-item" data-page="demand">Demand Analytics</button>
+        <button class="nav-item" data-page="surge">Surge Analytics</button>
+        <button class="nav-item" data-page="map">Kathmandu Map</button>
+        <button class="nav-item" data-page="performance">Model Performance</button>
+        <button class="nav-item" data-page="about">About Model</button>
+      </nav>
+
+      <div class="sidebar-note">
+        <div class="sidebar-note-title">Data source</div>
+        <p>All metrics, charts, and predictions are driven by the provided synthetic Kathmandu ride dataset.</p>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">Kathmandu Ride</p>
+          <h1>Dynamic Surge Intelligence</h1>
+          <p class="lead">Predict surge multipliers and inspect demand, supply, and pricing pressure across Kathmandu neighborhoods.</p>
+        </div>
+        <div class="topbar-metrics">
+          <div class="topbar-chip" id="chip-dataset">Dataset: loading</div>
+          <div class="topbar-chip accent" id="chip-model">Best model: loading</div>
+        </div>
+      </header>
+
+      <section class="page is-active" data-page="dashboard">
+        <div class="kpi-grid">
+          <article class="kpi-card"><span class="kpi-label">Total Rides</span><strong id="kpi-total-rides">--</strong><small>Records in the synthetic dataset</small></article>
+          <article class="kpi-card"><span class="kpi-label">Average Demand</span><strong id="kpi-avg-demand">--</strong><small>Mean estimated demand</small></article>
+          <article class="kpi-card"><span class="kpi-label">Available Drivers</span><strong id="kpi-avg-supply">--</strong><small>Mean estimated supply</small></article>
+          <article class="kpi-card"><span class="kpi-label">Average Surge</span><strong id="kpi-avg-surge">--</strong><small>Dataset average surge multiplier</small></article>
+          <article class="kpi-card"><span class="kpi-label">Highest Surge</span><strong id="kpi-highest-surge">--</strong><small>Peak observed multiplier</small></article>
+          <article class="kpi-card"><span class="kpi-label">Model R²</span><strong id="kpi-model-r2">--</strong><small>Held-out test performance</small></article>
+        </div>
+
+        <div class="chart-grid two-up">
+          <article class="panel"><div class="panel-head"><h2>Demand trend</h2><p>Daily average demand pressure across the dataset.</p></div><canvas id="chart-demand-trend"></canvas></article>
+          <article class="panel"><div class="panel-head"><h2>Surge trend</h2><p>Daily average surge multiplier over time.</p></div><canvas id="chart-surge-trend"></canvas></article>
+          <article class="panel"><div class="panel-head"><h2>Demand vs supply</h2><p>Daily average demand compared with driver supply.</p></div><canvas id="chart-demand-vs-supply"></canvas></article>
+          <article class="panel"><div class="panel-head"><h2>High-demand areas</h2><p>Top Kathmandu pickup areas by average demand.</p></div><canvas id="chart-top-areas"></canvas></article>
+        </div>
+      </section>
+
+      <section class="page" data-page="prediction">
+        <div class="prediction-layout">
+          <article class="panel form-panel">
+            <div class="panel-head">
+              <h2>Predict surge multiplier</h2>
+              <p>Enter the live trip context and the model will estimate the surge factor.</p>
+            </div>
+
+            <form id="predict-form" class="form-grid">
+              <label>
+                <span>Trip date & time</span>
+                <input type="datetime-local" id="trip-datetime" name="trip_datetime" required>
+              </label>
+              <label>
+                <span>Pickup area</span>
+                <select id="pickup-area" name="pickup_area" required></select>
+              </label>
+              <label>
+                <span>Drop-off area</span>
+                <select id="dropoff-area" name="dropoff_area" required></select>
+              </label>
+              <label>
+                <span>Distance (km)</span>
+                <input type="number" id="distance-km" name="distance_km" min="0" step="0.1" required>
+              </label>
+              <label>
+                <span>Weather</span>
+                <select id="weather" name="weather" required></select>
+              </label>
+              <label>
+                <span>Traffic level</span>
+                <select id="traffic-level" name="traffic_level" required>
+                  <option value="0">0 - Low</option>
+                  <option value="1">1 - Medium</option>
+                  <option value="2">2 - High</option>
+                  <option value="3">3 - Severe</option>
+                </select>
+              </label>
+              <label>
+                <span>Estimated demand</span>
+                <input type="number" id="estimated-demand" name="estimated_demand" min="0" step="1" required>
+              </label>
+              <label>
+                <span>Estimated supply</span>
+                <input type="number" id="estimated-supply" name="estimated_supply" min="0" step="1" required>
+              </label>
+              <label class="switch-row">
+                <span>Festival day</span>
+                <input type="checkbox" id="is-festival" name="is_festival" value="1">
+              </label>
+            </form>
+
+            <div class="ratio-row">
+              <div>
+                <div class="ratio-label">Demand / supply ratio</div>
+                <div class="ratio-value" id="auto-ratio">--</div>
+              </div>
+              <button class="predict-btn" id="predict-btn" type="button">Predict Surge</button>
+            </div>
+            <div id="predict-error" class="error-box" hidden></div>
+          </article>
+
+          <article class="panel result-panel">
+            <div class="panel-head">
+              <h2>Prediction result</h2>
+              <p>Interpretable surge estimate from the saved ML pipeline.</p>
+            </div>
+            <div class="result-card">
+              <div class="result-value" id="predicted-surge-value">--×</div>
+              <div class="result-status" id="predicted-surge-status">Awaiting input</div>
+              <div class="result-subtitle" id="predicted-surge-model">Best model will appear here</div>
+            </div>
+            <div class="factor-box">
+              <h3>Prediction factors</h3>
+              <div id="prediction-factors" class="factor-list"></div>
+            </div>
+            <div class="factor-box">
+              <h3>Warnings</h3>
+              <div id="prediction-warnings" class="warning-list">No warnings.</div>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section class="page" data-page="demand">
+        <div class="filters-row">
+          <label>
+            <span>Pickup area</span>
+            <select id="demand-filter-area"><option value="all">All areas</option></select>
+          </label>
+          <label>
+            <span>Weather</span>
+            <select id="demand-filter-weather"><option value="all">All weather</option></select>
+          </label>
+        </div>
+        <div class="chart-grid three-up">
+          <article class="panel"><div class="panel-head"><h2>Demand by hour</h2><p>Average demand pattern across the day.</p></div><canvas id="chart-demand-hour"></canvas></article>
+          <article class="panel"><div class="panel-head"><h2>Demand by day</h2><p>Average demand across the week.</p></div><canvas id="chart-demand-day"></canvas></article>
+          <article class="panel"><div class="panel-head"><h2>Demand distribution</h2><p>Histogram of estimated demand values.</p></div><canvas id="chart-demand-distribution"></canvas></article>
+          <article class="panel"><div class="panel-head"><h2>Driver availability</h2><p>Average supply by hour.</p></div><canvas id="chart-driver-availability"></canvas></article>
+          <article class="panel wide"><div class="panel-head"><h2>Demand vs available drivers</h2><p>Supply pressure across hourly averages.</p></div><canvas id="chart-demand-supply"></canvas></article>
+        </div>
+      </section>
+
+      <section class="page" data-page="surge">
+        <div class="chart-grid three-up">
+          <article class="panel"><div class="panel-head"><h2>Average surge by hour</h2><p>Hourly surge intensity.</p></div><canvas id="chart-surge-hour"></canvas></article>
+          <article class="panel"><div class="panel-head"><h2>Average surge by day</h2><p>Weekly surge pattern.</p></div><canvas id="chart-surge-day"></canvas></article>
+          <article class="panel"><div class="panel-head"><h2>Surge distribution</h2><p>Distribution of surge multipliers.</p></div><canvas id="chart-surge-distribution"></canvas></article>
+          <article class="panel"><div class="panel-head"><h2>Surge by area</h2><p>Pickup areas with the highest average surge.</p></div><canvas id="chart-surge-location"></canvas></article>
+          <article class="panel"><div class="panel-head"><h2>Demand vs surge</h2><p>How surge rises with demand pressure.</p></div><canvas id="chart-demand-surge"></canvas></article>
+          <article class="panel"><div class="panel-head"><h2>Supply vs surge</h2><p>How lower supply pushes surge upward.</p></div><canvas id="chart-supply-surge"></canvas></article>
+          <article class="panel wide"><div class="panel-head"><h2>Demand / supply ratio vs surge</h2><p>Ratio pressure against the modeled surge multiplier.</p></div><canvas id="chart-ratio-surge"></canvas></article>
+        </div>
+      </section>
+
+      <section class="page" data-page="map">
+        <div class="map-layout">
+          <article class="panel">
+            <div class="panel-head"><h2>Kathmandu demand hotspots</h2><p>Location-based intensity view using pickup area labels instead of fabricated coordinates.</p></div>
+            <canvas id="chart-map-hotspots"></canvas>
+          </article>
+          <article class="panel">
+            <div class="panel-head"><h2>Most active routes</h2><p>Top pickup-to-drop-off corridors in the dataset.</p></div>
+            <canvas id="chart-map-routes"></canvas>
+          </article>
+          <article class="panel wide">
+            <div class="panel-head"><h2>Area heatboard</h2><p>Compact overview of demand, supply, and surge intensity by Kathmandu area.</p></div>
+            <div id="area-heatboard" class="heatboard"></div>
+          </article>
+        </div>
+      </section>
+
+      <section class="page" data-page="performance">
+        <div class="performance-grid">
+          <article class="panel wide">
+            <div class="panel-head"><h2>Model comparison</h2><p>Validation and test metrics from the chronological split.</p></div>
+            <div class="table-wrap">
+              <table class="metrics-table">
+                <thead>
+                  <tr><th>Model</th><th>Validation MAE</th><th>Validation RMSE</th><th>Validation R²</th><th>Test MAE</th><th>Test RMSE</th><th>Test R²</th></tr>
+                </thead>
+                <tbody id="comparison-table"></tbody>
+              </table>
+            </div>
+          </article>
+          <article class="panel"><div class="panel-head"><h2>Model metrics</h2><p>Best model performance on the held-out test set.</p></div><canvas id="chart-model-comparison"></canvas></article>
+          <article class="panel"><div class="panel-head"><h2>Actual vs predicted</h2><p>Test-set prediction quality.</p></div><canvas id="chart-actual-vs-predicted"></canvas></article>
+          <article class="panel"><div class="panel-head"><h2>Error analysis</h2><p>Residual distribution for the deployed model.</p></div><canvas id="chart-residuals"></canvas></article>
+          <article class="panel wide"><div class="panel-head"><h2>Feature importance</h2><p>Permutation importance on the held-out test set.</p></div><canvas id="chart-feature-importance"></canvas></article>
+        </div>
+      </section>
+
+      <section class="page" data-page="about">
+        <div class="about-grid">
+          <article class="panel">
+            <div class="panel-head"><h2>What the model predicts</h2><p>Surge pricing multiplier for each ride request.</p></div>
+            <div class="about-card" id="about-what"></div>
+          </article>
+          <article class="panel">
+            <div class="panel-head"><h2>Data used</h2><p>Only features present in the dataset or derived directly from the trip timestamp.</p></div>
+            <div id="about-features" class="pill-list"></div>
+          </article>
+          <article class="panel wide">
+            <div class="panel-head"><h2>How the prediction works</h2><p>From ride conditions to the saved machine-learning pipeline.</p></div>
+            <div class="flow-steps">
+              <div class="flow-step">Ride conditions</div>
+              <div class="flow-arrow">↓</div>
+              <div class="flow-step">Feature processing</div>
+              <div class="flow-arrow">↓</div>
+              <div class="flow-step">Machine-learning model</div>
+              <div class="flow-arrow">↓</div>
+              <div class="flow-step accent">Surge prediction</div>
+            </div>
+          </article>
+          <article class="panel wide">
+            <div class="panel-head"><h2>Model limitations</h2><p>Transparent notes for the academic report.</p></div>
+            <ul id="about-limitations" class="limitations-list"></ul>
+          </article>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="/app.js"></script>
+</body>
+</html>
