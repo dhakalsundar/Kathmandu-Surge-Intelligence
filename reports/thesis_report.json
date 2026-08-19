@@ -1,0 +1,182 @@
+{
+  "dataset_analysis": {
+    "dataset_name": "kathmandu_ride_surge_dataset.csv",
+    "record_count": 27483,
+    "feature_count": 19,
+    "target_variable": "surge_multiplier",
+    "missing_values": {
+      "trip_id": 0,
+      "timestamp": 0,
+      "date": 0,
+      "hour": 0,
+      "day_of_week": 0,
+      "is_weekend": 0,
+      "is_festival": 0,
+      "festival_name": 26975,
+      "pickup_area": 0,
+      "dropoff_area": 0,
+      "distance_km": 0,
+      "weather": 0,
+      "traffic_level": 0,
+      "estimated_demand": 0,
+      "estimated_supply": 0,
+      "demand_supply_ratio": 0,
+      "base_fare_npr": 0,
+      "surge_multiplier": 0,
+      "final_price_npr": 0
+    },
+    "duplicate_rows": 0,
+    "numeric_columns": [
+      "trip_id",
+      "hour",
+      "distance_km",
+      "traffic_level",
+      "estimated_demand",
+      "estimated_supply",
+      "demand_supply_ratio",
+      "base_fare_npr",
+      "surge_multiplier",
+      "final_price_npr"
+    ],
+    "categorical_columns": [
+      "timestamp",
+      "date",
+      "day_of_week",
+      "is_weekend",
+      "is_festival",
+      "festival_name",
+      "pickup_area",
+      "dropoff_area",
+      "weather"
+    ],
+    "top_pickup_areas_by_demand": {
+      "Airport (TIA)": 82.1562,
+      "Thamel": 70.8243,
+      "New Road": 68.2816,
+      "Koteshwor": 66.0895,
+      "Sundhara": 64.219
+    },
+    "top_pickup_areas_by_surge": {
+      "Gongabu": 2.2461,
+      "New Road": 2.2319,
+      "Kalanki": 2.2284,
+      "Chabahil": 2.2042,
+      "Koteshwor": 2.1942
+    },
+    "mean_demand": 54.73834734199323,
+    "mean_supply": 25.58075901466361,
+    "mean_surge": 2.1177731688680272,
+    "max_surge": 3.7
+  },
+  "ml_methodology": {
+    "target_variable": "surge_multiplier",
+    "feature_count": 14,
+    "feature_engineering": [
+      "Derived month from timestamp",
+      "Derived peak_hour from timestamp",
+      "Used demand_supply_ratio from the dataset"
+    ],
+    "preprocessing": [
+      "One-hot encoding for categorical fields",
+      "Median imputation for numeric fields"
+    ],
+    "models_tested": [
+      "hist_gradient_boosting",
+      "gradient_boosting",
+      "xgboost",
+      "random_forest",
+      "linear_regression"
+    ],
+    "split": {
+      "train_rows": 19238,
+      "validation_rows": 4122,
+      "test_rows": 4123
+    }
+  },
+  "model_results": {
+    "best_model": "HistGradientBoosting Regressor",
+    "test_mae": 0.03990061467620828,
+    "test_rmse": 0.05067046073678646,
+    "test_r2": 0.9969074413587286,
+    "important_features": [
+      "demand_supply_ratio",
+      "weather",
+      "traffic_level",
+      "hour",
+      "peak_hour",
+      "estimated_supply",
+      "estimated_demand",
+      "distance_km"
+    ],
+    "comparison": [
+      {
+        "model": "hist_gradient_boosting",
+        "validation_mae": 0.039824203033934316,
+        "validation_rmse": 0.0504738062860678,
+        "validation_r2": 0.9968494985683134,
+        "test_mae": 0.03990061467620828,
+        "test_rmse": 0.05067046073678646,
+        "test_r2": 0.9969074413587286
+      },
+      {
+        "model": "gradient_boosting",
+        "validation_mae": 0.040097995461567074,
+        "validation_rmse": 0.05052463935074435,
+        "validation_r2": 0.9968431495211698,
+        "test_mae": 0.04031671340664875,
+        "test_rmse": 0.050954701213966745,
+        "test_r2": 0.9968726480755922
+      },
+      {
+        "model": "xgboost",
+        "validation_mae": 0.04043692580824162,
+        "validation_rmse": 0.05102997486697674,
+        "validation_r2": 0.996779685578139,
+        "test_mae": 0.04036257599384901,
+        "test_rmse": 0.05097492560902356,
+        "test_r2": 0.9968701650327596
+      },
+      {
+        "model": "random_forest",
+        "validation_mae": 0.04191561334131591,
+        "validation_rmse": 0.05364545633064284,
+        "validation_r2": 0.9964411190865459,
+        "test_mae": 0.041123871663309566,
+        "test_rmse": 0.052621133173437085,
+        "test_r2": 0.9966647481836373
+      },
+      {
+        "model": "linear_regression",
+        "validation_mae": 0.3017593107368768,
+        "validation_rmse": 0.41935762872635574,
+        "validation_r2": 0.782521332270539,
+        "test_mae": 0.3104135576862541,
+        "test_rmse": 0.4137950271602704,
+        "test_r2": 0.7937572117933273
+      }
+    ]
+  },
+  "dashboard": {
+    "pages": [
+      "Dashboard",
+      "Prediction",
+      "Demand Analytics",
+      "Surge Analytics",
+      "Kathmandu Map",
+      "Model Performance",
+      "About Model"
+    ],
+    "purpose": "Interactive Kathmandu surge intelligence dashboard powered by a saved machine-learning pipeline."
+  },
+  "project_structure": "See README.md or the project tree for the final layout.",
+  "run_commands": {
+    "install_dependencies": "python -m pip install -r requirements.txt",
+    "train_model": "python scripts/train.py",
+    "run_backend": "python -m uvicorn app.main:app --host 127.0.0.1 --port 8000",
+    "start_dashboard": "Open http://127.0.0.1:8000 in a browser after starting the backend."
+  },
+  "notes": [
+    "The dataset is synthetic and intended for academic reporting.",
+    "No fake coordinates or fabricated statistics are included in the dashboard."
+  ]
+}
